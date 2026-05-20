@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>歐洲禮品查詢指南</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+
+  <style>
+    /* 定義全域變數 */
+    :root {
+      --font-sans: 'Noto Sans TC', sans-serif;
+      --color-background-primary: #FFFFFF;
+      --color-background-secondary: #F7F7F9;
+      --color-background-app: #F0F2F5;
+      --color-text-primary: #1A1A1A;
+      --color-text-secondary: #5C5C66;
+      --color-text-tertiary: #9999A1;
+      --color-border-secondary: #E5E5EA;
+      --color-border-tertiary: #F0F0F4;
+      --border-radius-md: 10px;
+      --border-radius-lg: 16px;
+      --primary-color: #3C3489;
+      --primary-light: #EEEDFE;
+      --primary-border: #AFA9EC;
+      --link-color: #534AB7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+      font-family: var(--font-sans); 
+      background-color: var(--color-background-app); /* 在大螢幕下顯示灰色背景 */
+      display: flex;
+      justify-content: center;
+    }
+
+    .app { 
+      width: 100%;
+      max-width: 420px; 
+      min-height: 100vh;
+      background-color: var(--color-background-primary);
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    }
+
+    /* 吸頂導覽列設計 */
+    .header-container {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--color-background-primary);
+    }
+
+    .hero {
+      padding: 1.5rem 1rem 1rem;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-background-secondary);
+      border: 1px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-lg);
+      padding: 10px 14px;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--primary-color);
+    }
+    .search-bar i { color: var(--color-text-secondary); font-size: 18px; }
+    .search-bar input {
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      color: var(--color-text-primary);
+      flex: 1;
+      outline: none;
+    }
+    .search-bar input::placeholder { color: var(--color-text-tertiary); }
+
+    .filter-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 1rem;
+      border-bottom: 1px solid var(--color-border-secondary);
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-secondary);
+      background: var(--color-background-primary);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--primary-color);
+      color: #FFFFFF;
+      border-color: var(--primary-color);
+      box-shadow: 0 4px 10px rgba(60, 52, 137, 0.2);
+    }
+
+    .city-list { 
+      padding: 1rem 1rem 3rem; 
+      padding-bottom: calc(3rem + env(safe-area-inset-bottom)); /* 適配 iOS 底部海苔條 */
+    }
+
+    .city-card {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .city-card:active {
+      background: var(--color-background-secondary);
+    }
+    .city-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .city-header-left { display: flex; align-items: center; gap: 14px; }
+    .city-flag {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--color-background-secondary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .city-name { font-size: 16px; font-weight: 700; color: var(--color-text-primary); }
+    .city-country { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+    .expand-icon { color: var(--color-text-tertiary); font-size: 18px; transition: transform 0.3s ease; }
+    .city-card.open .expand-icon { transform: rotate(180deg); color: var(--primary-color); }
+
+    .gift-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+    .gift-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-color);
+    }
+
+    /* 平滑展開動畫 */
+    .city-detail-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+    .city-card.open .city-detail-wrapper {
+      grid-template-rows: 1fr;
+    }
+    .city-detail {
+      overflow: hidden;
+    }
+    .city-detail-inner {
+      border-top: 1px solid var(--color-border-secondary);
+      padding: 16px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-text-tertiary);
+      margin-bottom: 12px;
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--color-border-secondary);
+    }
+    .shop-row:last-child { border-bottom: none; }
+    .shop-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--color-background-secondary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .shop-icon i { font-size: 18px; color: var(--color-text-secondary); }
+    .shop-info { flex: 1; }
+    .shop-name { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+    .shop-desc { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.5; }
+    .shop-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--link-color);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      background: rgba(83, 74, 183, 0.05);
+      border-radius: 6px;
+    }
+
+    .tip-box {
+      background: #FFF9E6;
+      border: 1px solid #FFE4A0;
+      border-radius: var(--border-radius-md);
+      padding: 12px;
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .tip-box i { color: #E5A900; font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+    .tip-text { font-size: 13px; color: #7A5A00; line-height: 1.6; }
+
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--color-text-tertiary); font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<h1 class="sr-only" style="display:none;">歐洲城市特色禮品查詢指南</h1>
+
+<div class="app">
+  <div class="header-container">
+    <div class="hero">
+      <div class="hero-title">🎁 歐洲禮品查詢</div>
+      <div class="hero-sub">12 座城市 · 特色伴手禮 · 推薦商店</div>
+      <div class="search-bar">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="searchInput" placeholder="搜尋城市或禮品..." oninput="filterCities()">
+      </div>
+    </div>
+
+    <div class="filter-strip" id="filterStrip">
+      <div class="chip active" onclick="setFilter('all',this)">全部</div>
+      <div class="chip" onclick="setFilter('austria',this)">🇦🇹 奧地利</div>
+      <div class="chip" onclick="setFilter('germany',this)">🇩🇪 德國</div>
+      <div class="chip" onclick="setFilter('france',this)">🇫🇷 法國</div>
+    </div>
+  </div>
+  <div class="city-list" id="cityList"></div>
+</div>
+
+<script>
+// 資料陣列保持不變
+const cities = [
+  {
+    id: 1, name: "Salzburg", country: "奧地利", flag: "🇦🇹", region: "austria",
+    tags: ["莫札特巧克力", "皮具工藝", "陶瓷器", "音樂盒"],
+    tip: "薩爾茲堡最具代表性的伴手禮是「莫札特球」（Mozartkugel），圓球形巧克力外裹杏仁糖與開心果甘納許，1890年由Paul Fürst創作至今。",
+    shops: [
+      { icon: "ti-candy", name: "Konditorei Fürst", desc: "莫札特球原創店，手工製作，限量正品", url: "https://www.original-mozartkugel.com" },
+      { icon: "ti-building-store", name: "Salzburger Heimatwerk", desc: "奧地利傳統工藝品，陶瓷、刺繡、皮具一應俱全", url: "https://www.salzburger-heimatwerk.at" },
+    ]
+  },
+  {
+    id: 2, name: "Innsbruck", country: "奧地利", flag: "🇦🇹", region: "austria",
+    tags: ["提洛爾培根", "民俗刺繡服", "鹿角工藝品", "蜂蜜酒"],
+    tip: "提洛爾地區的「Speck」煙燻培根是受保護的地理標誌產品，可於機場購買真空包裝帶回。",
+    shops: [
+      { icon: "ti-meat", name: "Metzgerei Fiegl", desc: "百年老鋪，提洛爾自製Speck培根與香腸", url: "https://www.innsbruck.info/shopping" },
+      { icon: "ti-shirt", name: "Tiroler Heimatwerk", desc: "手工刺繡傳統服飾與民俗紡織品", url: "https://www.tiroler-heimatwerk.at" },
+    ]
+  },
+  {
+    id: 3, name: "Zugspitze", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["山頂紀念品", "礦石水晶", "登山配件", "山地蜂蜜"],
+    tip: "德奧最高峰峰頂商店可購買獨特的「2962m」海拔認證紀念章與水晶礦石，具有絕佳的紀念意義。",
+    shops: [
+      { icon: "ti-mountain", name: "Zugspitze Gipfelshop", desc: "峰頂唯一商店，登山紀念品與限定周邊", url: "https://www.zugspitze.de" },
+      { icon: "ti-diamond", name: "Kristallwelten Garmisch", desc: "巴伐利亞水晶礦石與手工飾品", url: "https://www.garmisch-partenkirchen.de" },
+    ]
+  },
+  {
+    id: 4, name: "Garmisch-Partenkirchen", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["巴伐利亞陶器", "傳統木雕", "Lederhosen皮褲", "盧臥度麥啤酒"],
+    tip: "Lüftlmalerei（外牆濕壁畫）是當地特色，印有此藝術圖案的陶瓷杯是非常具有地方特色的選擇。",
+    shops: [
+      { icon: "ti-building-store", name: "Bayerisches Heimatwerk", desc: "巴伐利亞傳統工藝，手繪陶器與民俗木雕", url: "https://www.garmisch-partenkirchen.de/shopping" },
+      { icon: "ti-beer", name: "Gasthof zum Rassen", desc: "百年老酒館，限定啤酒杯與在地釀造紀念酒", url: "https://www.gasthof-zum-rassen.de" },
+    ]
+  },
+  {
+    id: 5, name: "Füssen", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["新天鵝堡紀念品", "巴伐利亞琉特琴", "皇家瓷器", "手工蠟燭"],
+    tip: "Füssen是歐洲琉特琴製造的歷史重鎮，當地博物館商店販售限定樂器模型與音樂相關工藝品。",
+    shops: [
+      { icon: "ti-castle", name: "Schloss Neuschwanstein Shop", desc: "新天鵝堡官方授權紀念品，品質有保障", url: "https://www.neuschwanstein.de" },
+      { icon: "ti-music", name: "Museum der Stadt Füssen Shop", desc: "琉特琴工藝歷史紀念品，獨一無二", url: "https://www.fuessen.de" },
+    ]
+  },
+  {
+    id: 6, name: "Strasbourg", country: "法國", flag: "🇫🇷", region: "france",
+    tags: ["亞爾薩斯葡萄酒", "肝醬罐頭", "陶瓷餐具", "耶誕市集裝飾"],
+    tip: "亞爾薩斯的「Bredele」耶誕餅乾模型和彩繪陶土裝飾品全年皆可購得，是最受歡迎的家居禮品。",
+    shops: [
+      { icon: "ti-wine", name: "Cave des Hospices", desc: "亞爾薩斯頂級葡萄酒，可寄艙或郵寄", url: "https://www.strasbourgwine.com" },
+      { icon: "ti-bowl", name: "Soufflenheim Pottery Shops", desc: "傳統彩繪亞爾薩斯陶瓷，距市區30分鐘", url: "https://www.soufflenheim.com" },
+    ]
+  },
+  {
+    id: 7, name: "Colmar", country: "法國", flag: "🇫🇷", region: "france",
+    tags: ["格威茲塔明葡萄酒", "鵝肝醬", "耶誕裝飾", "薑餅"],
+    tip: "Colmar的Unterlinden博物館商店販售與伊森海姆祭壇畫相關的精美藝術複製品，極具文化價值。",
+    shops: [
+      { icon: "ti-wine", name: "Maison Gilg", desc: "家族式酒莊，頂級亞爾薩斯白葡萄酒直售", url: "https://www.domaine-gilg.com" },
+      { icon: "ti-building-store", name: "La Maison de l'Artisanat", desc: "亞爾薩斯精品工藝聚集地，陶瓷木雕齊全", url: "https://www.colmar-tourism.com" },
+    ]
+  },
+  {
+    id: 8, name: "Köln", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["4711古龍水", "大教堂紀念品", "萊茵蘭啤酒", "科隆餅乾"],
+    tip: "4711古龍水是科隆的驕傲，Glockengasse 4711旗艦店可購買限定版復古瓶與個人化刻字服務。",
+    shops: [
+      { icon: "ti-droplet", name: "4711 Flagship Store", desc: "古龍水鼻祖品牌，自1792年至今，可現場調配", url: "https://www.4711.com" },
+      { icon: "ti-building-church", name: "Kölner Dom Shop", desc: "科隆大教堂官方商店，玻璃藝術與宗教工藝品", url: "https://www.koelner-dom.de" },
+    ]
+  },
+  {
+    id: 9, name: "Lübeck", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["呂貝克杏仁糖", "漢薩木偶", "波羅的海琥珀", "燻魚製品"],
+    tip: "Marzipan（杏仁糖）是呂貝克最具代表性的特產，Niederegger旗艦店位於市政廳對面，地下設有杏仁糖博物館。",
+    shops: [
+      { icon: "ti-candy", name: "Niederegger Café & Shop", desc: "1806年創立，全球最佳Marzipan，種類超過300款", url: "https://www.niederegger.de" },
+      { icon: "ti-diamond", name: "Bernsteinhaus", desc: "波羅的海天然琥珀飾品，現場展示採集工藝", url: "https://www.luebeck.de/shopping" },
+    ]
+  },
+  {
+    id: 10, name: "Berlin", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["柏林熊周邊", "東德懷舊品", "設計師文具", "Ampelmännchen小人"],
+    tip: "Ampelmännchen（東德交通號誌小人）是柏林最受歡迎的文化符號，各種周邊遍布市區，最集中在Hackesche Höfe周邊。",
+    shops: [
+      { icon: "ti-building-store", name: "Ampelmann Shops", desc: "東德號誌小人官方品牌，選品時尚又具紀念意義", url: "https://www.ampelmann.de" },
+      { icon: "ti-palette", name: "Modulor Berlin", desc: "柏林最大設計文具與工藝材料店", url: "https://www.modulor.de" },
+    ]
+  },
+  {
+    id: 11, name: "Nürnberg", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["紐倫堡薑餅", "玩具與錫兵", "手工蠟燭", "法蘭克豬腸"],
+    tip: "Lebkuchen（薑餅）是紐倫堡最具代表性的食品伴手禮，Lebkuchen-Schmidt是最受信賴的品牌，精美鐵盒可再利用。",
+    shops: [
+      { icon: "ti-cookie", name: "Lebkuchen-Schmidt", desc: "1927年起家，薑餅鐵盒種類最多、品質最穩定", url: "https://www.lebkuchen-schmidt.com" },
+      { icon: "ti-puzzle", name: "Käthe Wohlfahrt Nürnberg", desc: "德國傳統玩具與耶誕工藝品年節限定旗艦店", url: "https://www.wohlfahrt.com" },
+    ]
+  },
+  {
+    id: 12, name: "München", country: "德國", flag: "🇩🇪", region: "germany",
+    tags: ["巴伐利亞啤酒杯", "Dirndl民俗服", "BMW紀念品", "白香腸"],
+    tip: "Hofbräuhaus官方商店的陶製啤酒杯（1公升）是最經典的慕尼黑紀念品，附有官方認證標誌。",
+    shops: [
+      { icon: "ti-beer", name: "Hofbräuhaus Shop", desc: "百年皇家啤酒館官方商店，陶杯與圍裙限定款", url: "https://www.hofbraeuhaus.de" },
+      { icon: "ti-shirt", name: "Loden-Frey", desc: "1842年創立，頂級巴伐利亞傳統服飾旗艦店", url: "https://www.loden-frey.de" },
+    ]
+  }
+];
+
+let activeFilter = 'all';
+
+function setFilter(region, el) {
+  activeFilter = region;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  
+  // 點擊分類時自動捲動回頂部
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  filterCities();
+}
+
+function filterCities() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const list = document.getElementById('cityList');
+  list.innerHTML = '';
+  
+  const filtered = cities.filter(c => {
+    const regionMatch = activeFilter === 'all' || c.region === activeFilter;
+    const searchMatch = !q || c.name.toLowerCase().includes(q) || c.country.includes(q) ||
+      c.tags.some(t => t.includes(q));
+    return regionMatch && searchMatch;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <i class="ti ti-search-off" style="font-size:48px;display:block;margin-bottom:12px;color:#E5E5EA;" aria-hidden="true"></i>
+        找不到符合「${q}」的城市或禮品
+      </div>`;
+    return;
+  }
+
+  filtered.forEach(city => {
+    const card = document.createElement('div');
+    card.className = 'city-card';
+    card.innerHTML = `
+      <div class="city-header" onclick="toggleCard(this)">
+        <div class="city-header-left">
+          <div class="city-flag">${city.flag}</div>
+          <div>
+            <div class="city-name">${city.name}</div>
+            <div class="city-country">${city.country}</div>
+          </div>
+        </div>
+        <i class="ti ti-chevron-down expand-icon" aria-hidden="true"></i>
+      </div>
+      <div class="gift-tags" onclick="toggleCard(this.previousElementSibling)">
+        ${city.tags.map(t => `<div class="gift-tag">${t}</div>`).join('')}
+      </div>
+      <div class="city-detail-wrapper">
+        <div class="city-detail">
+          <div class="city-detail-inner">
+            <div class="section-label">推薦商店 & 網站</div>
+            ${city.shops.map(s => `
+              <div class="shop-row">
+                <div class="shop-icon"><i class="ti ${s.icon}" aria-hidden="true"></i></div>
+                <div class="shop-info">
+                  <div class="shop-name">${s.name}</div>
+                  <div class="shop-desc">${s.desc}</div>
+                  <a class="shop-link" href="${s.url}" target="_blank" onclick="event.stopPropagation()">
+                    <i class="ti ti-external-link" aria-hidden="true"></i>${s.url.replace('https://www.','').replace('https://','').split('/')[0]}
+                  </a>
+                </div>
+              </div>
+            `).join('')}
+            <div class="tip-box">
+              <i class="ti ti-bulb" aria-hidden="true"></i>
+              <div class="tip-text">${city.tip}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function toggleCard(element) {
+  const card = element.closest('.city-card');
+  card.classList.toggle('open');
+}
+
+// 初始化渲染
+filterCities();
+</script>
+
+</body>
+</html>
